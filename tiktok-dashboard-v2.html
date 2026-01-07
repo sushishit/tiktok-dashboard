@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TikTok動画分析ダッシュボード v2.0</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/date-fns@2.29.3/index.min.js"></script>
+    <link rel="stylesheet" href="tiktok-dashboard-v2.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>TikTok動画分析ダッシュボード</h1>
+            <div class="date-display" id="dateDisplay"></div>
+        </header>
+
+        <!-- フィルターパネル -->
+        <section class="filter-panel">
+            <div class="filter-group">
+                <label>期間選択</label>
+                <div class="date-range">
+                    <input type="date" id="startDate" value="2024-12-01">
+                    <span>〜</span>
+                    <input type="date" id="endDate" value="2025-01-07">
+                </div>
+            </div>
+            
+            <div class="filter-group">
+                <label>アカウント選択</label>
+                <div class="account-checkboxes" id="accountFilters">
+                    <!-- JavaScriptで動的生成 -->
+                </div>
+            </div>
+            
+            <button class="apply-filter" id="applyFilter">フィルター適用</button>
+        </section>
+
+        <!-- サマリーカード -->
+        <section class="summary-cards">
+            <div class="summary-card">
+                <div class="card-label">総再生数</div>
+                <div class="card-value" id="totalViews">0</div>
+                <div class="card-change" id="viewsChange"></div>
+            </div>
+            <div class="summary-card">
+                <div class="card-label">総投稿数</div>
+                <div class="card-value" id="totalPosts">0</div>
+                <div class="card-change" id="postsChange"></div>
+            </div>
+            <div class="summary-card">
+                <div class="card-label">平均エンゲージメント率</div>
+                <div class="card-value" id="avgEngagement">0%</div>
+                <div class="card-change" id="engagementChange"></div>
+            </div>
+            <div class="summary-card">
+                <div class="card-label">アクティブアカウント数</div>
+                <div class="card-value" id="activeAccounts">0</div>
+                <div class="card-change" id="accountsChange"></div>
+            </div>
+        </section>
+
+        <!-- メインパフォーマンスグラフ -->
+        <section class="main-chart-section">
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h2>日次パフォーマンス推移（全体）</h2>
+                    <div class="chart-controls">
+                        <button class="chart-btn active" data-period="7d">7日</button>
+                        <button class="chart-btn" data-period="30d">30日</button>
+                        <button class="chart-btn" data-period="all">全期間</button>
+                    </div>
+                </div>
+                <div class="chart-wrapper-large">
+                    <canvas id="combinedChart"></canvas>
+                </div>
+                <div class="chart-info">
+                    <div class="chart-info-item">
+                        <span class="chart-info-label">棒グラフ:</span>
+                        <span>日次投稿数（アカウント別積み上げ）</span>
+                    </div>
+                    <div class="chart-info-item">
+                        <span class="chart-info-label">折れ線:</span>
+                        <span>日次総再生数</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- サブグラフセクション -->
+        <section class="sub-charts-section">
+            <div class="chart-container half">
+                <div class="chart-header">
+                    <h2>アカウント別累計パフォーマンス</h2>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="accountChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-container half">
+                <div class="chart-header">
+                    <h2>エンゲージメント率分布</h2>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="engagementChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- アカウント別サマリーテーブル -->
+        <section class="table-section">
+            <div class="section-header">
+                <h2>アカウント別サマリー</h2>
+            </div>
+            <div class="table-container">
+                <table class="data-table" id="accountTable">
+                    <thead>
+                        <tr>
+                            <th class="sortable" data-sort="account">アカウント名 ↕</th>
+                            <th class="sortable" data-sort="views">総再生数 ↕</th>
+                            <th class="sortable" data-sort="likes">いいね数 ↕</th>
+                            <th class="sortable" data-sort="comments">コメント数 ↕</th>
+                            <th class="sortable" data-sort="shares">シェア数 ↕</th>
+                            <th class="sortable" data-sort="videos">動画数 ↕</th>
+                            <th class="sortable" data-sort="engagement">ER% ↕</th>
+                        </tr>
+                    </thead>
+                    <tbody id="accountTableBody">
+                        <!-- JavaScriptで動的生成 -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 動画一覧テーブル -->
+        <section class="table-section">
+            <div class="section-header">
+                <h2>動画一覧</h2>
+                <div class="table-controls">
+                    <select id="perPage">
+                        <option value="10">10件表示</option>
+                        <option value="20">20件表示</option>
+                        <option value="50">50件表示</option>
+                    </select>
+                    <button class="btn-export" id="exportCsv">CSV出力</button>
+                </div>
+            </div>
+            <div class="table-container">
+                <table class="data-table" id="videoTable">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>動画タイトル</th>
+                            <th>アカウント</th>
+                            <th class="sortable" data-sort="views">再生数 ↕</th>
+                            <th class="sortable" data-sort="engagement">ER% ↕</th>
+                            <th>いいね</th>
+                            <th>コメント</th>
+                            <th>シェア</th>
+                            <th class="sortable" data-sort="date">投稿日 ↕</th>
+                            <th>リンク</th>
+                        </tr>
+                    </thead>
+                    <tbody id="videoTableBody">
+                        <!-- JavaScriptで動的生成 -->
+                    </tbody>
+                </table>
+            </div>
+            <div class="pagination" id="pagination">
+                <!-- JavaScriptで動的生成 -->
+            </div>
+        </section>
+    </div>
+
+    <script src="tiktok-dashboard-v2.js"></script>
+</body>
+</html>
