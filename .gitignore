@@ -31,3 +31,5 @@ temp/
 # Build artifacts
 dist/
 build/
+.vercel
+.env*.local

@@ -10,11 +10,11 @@
   "routes": [
     {
       "src": "/",
-      "dest": "/tiktok-dashboard-v3.html"
+      "dest": "/tiktok-dashboard-standalone.html"
     },
     {
       "src": "/v3",
-      "dest": "/tiktok-dashboard-v3.html"
+      "dest": "/tiktok-dashboard-standalone.html"
     },
     {
       "src": "/v2",
