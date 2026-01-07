@@ -1,0 +1,27 @@
+{
+  "name": "tiktok-dashboard",
+  "version": "3.0.0",
+  "description": "TikTok Video Analytics Dashboard with thumbnail support and comprehensive performance tracking",
+  "main": "tiktok-dashboard-v3.html",
+  "scripts": {
+    "start": "python3 -m http.server 3000",
+    "dev": "python3 -m http.server 3000",
+    "build": "echo 'No build step required for static site'",
+    "preview": "python3 -m http.server 4173"
+  },
+  "keywords": [
+    "tiktok",
+    "analytics",
+    "dashboard",
+    "video",
+    "performance",
+    "tracking"
+  ],
+  "author": "sushishit",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sushishit/tiktok-dashboard.git"
+  },
+  "homepage": "https://github.com/sushishit/tiktok-dashboard"
+}

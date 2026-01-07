@@ -1,0 +1,28 @@
+{
+  "version": 2,
+  "name": "tiktok-dashboard",
+  "builds": [
+    {
+      "src": "*.html",
+      "use": "@vercel/static"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/",
+      "dest": "/tiktok-dashboard-v3.html"
+    },
+    {
+      "src": "/v3",
+      "dest": "/tiktok-dashboard-v3.html"
+    },
+    {
+      "src": "/v2",
+      "dest": "/tiktok-dashboard-v2.html"
+    },
+    {
+      "src": "/v1",
+      "dest": "/tiktok-dashboard.html"
+    }
+  ]
+}
